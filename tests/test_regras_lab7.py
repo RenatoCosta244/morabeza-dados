@@ -24,15 +24,40 @@ def test_margem_valores_normais(regras, preco, custo, esperado):
 
 
 # ---------------------------------------------------------------- A TUA VEZ
-# TODO 1: test_margem_preco_zero_da_erro
-#         Com pytest.raises(ValueError), confirma que regras.margem(0, 50) dá erro.
-#
-# TODO 2: test_classe_cliente (com parametrize)
-#         Testa valores normais E as fronteiras: 0, 99_999, 100_000, 499_999, 500_000, 2_000_000
-#
-# TODO 3: test_classe_negativa_da_erro
-#         regras.classe_cliente(-1) tem de dar ValueError.
-#
-# TODO 4: test_desconto (com parametrize)
-#         Testa: (5, "Bronze") -> 0.0 · (10, "Bronze") -> 0.05 · (50, "Prata") -> 0.10
-#                (10, "Ouro") -> 0.10 · (50, "Ouro") -> 0.12  (o máximo!)
+def test_margem_preco_zero_da_erro(regras):
+    with pytest.raises(ValueError):
+        regras.margem(0, 50)
+
+
+@pytest.mark.parametrize(
+    "faturacao, esperado",
+    [
+        (0, "Bronze"),
+        (99_999, "Bronze"),
+        (100_000, "Prata"),
+        (499_999, "Prata"),
+        (500_000, "Ouro"),
+        (2_000_000, "Ouro"),
+    ],
+)
+def test_classe_cliente(regras, faturacao, esperado):
+    assert regras.classe_cliente(faturacao) == esperado
+
+
+def test_classe_negativa_da_erro(regras):
+    with pytest.raises(ValueError):
+        regras.classe_cliente(-1)
+
+
+@pytest.mark.parametrize(
+    "quantidade, classe, esperado",
+    [
+        (5, "Bronze", 0.0),
+        (10, "Bronze", 0.05),
+        (50, "Prata", 0.10),
+        (10, "Ouro", 0.10),
+        (50, "Ouro", 0.12),
+    ],
+)
+def test_desconto(regras, quantidade, classe, esperado):
+    assert regras.desconto(quantidade, classe) == esperado
